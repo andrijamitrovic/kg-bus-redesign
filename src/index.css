@@ -495,3 +495,37 @@ a {
   margin: 0;
   font-size: 0.875rem;
 }
+
+.next-departure-summary {
+  margin: 1rem 0;
+}
+
+.next-departure-summary p {
+  margin: 0.4rem 0;
+}
+
+.next-departure-summary .muted {
+  font-size: 0.8rem;
+}
+
+.departure-list > .departure-row-next {
+  border: 2px solid #087443;
+  background: #edf9f2;
+}
+
+.departure-row-next .departure-toggle {
+  background: #edf9f2;
+}
+
+.departure-row-next .departure-toggle time {
+  background: #087443;
+  color: white;
+}
+
+.next-departure-badge {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #076138;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

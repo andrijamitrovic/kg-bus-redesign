@@ -16,8 +16,8 @@ export default function TripStops({
         return (
             <p role="status">
                 {query.fetchStatus === "paused"
-                    ? "Čekanje na internet vezu…"
-                    : "Učitavanje stajališta…"}
+                    ? "Чекање на интернет везу…"
+                    : "Учитавање стајалишта…"}
             </p>
         );
     }
@@ -28,8 +28,8 @@ export default function TripStops({
                 <div className="request-error" role="alert">
                     <p>
                         {query.error instanceof ZodError
-                            ? "Podaci o stajalištima nisu u očekivanom formatu."
-                            : "Nije moguće učitati stajališta."}
+                            ? "Подаци о стајалиштима нису у очекиваном формату."
+                            : "Није могуће учитати стајалишта."}
                     </p>
 
                     <button
@@ -37,14 +37,14 @@ export default function TripStops({
                         disabled={query.isFetching}
                         onClick={() => void query.refetch()}
                     >
-                        Pokušaj ponovo
+                        Покушај поново
                     </button>
                 </div>
             )}
 
             {query.data && (
                 <>
-                    <h3>Stajališta ovog polaska</h3>
+                    <h3>Стајалишта овог поласка</h3>
 
                     <p>
                         {query.data.startPoint} → {query.data.endPoint}
@@ -52,21 +52,21 @@ export default function TripStops({
 
                     <p className="muted" role="status">
                         {query.isFetching
-                            ? "Osvežavanje stajališta…"
+                            ? "Освежавање стајалишта…"
                             : query.isError
-                                ? "Prikazani su prethodno učitani podaci."
-                                : "Planirana vremena prolaska, bez praćenja uživo."}
+                                ? "Приказани су претходно учитани подаци."
+                                : "Планирана времена проласка, без праћења уживо."}
                     </p>
 
                     {query.data.stops.length === 0 ? (
-                        <p>Nema dostupnih stajališta za ovaj polazak.</p>
+                        <p>Нема доступних стајалишта за овај полазак.</p>
                     ) : (
-                        <ol className="stop-list" aria-label="Stajališta">
+                        <ol className="stop-list" aria-label="Стајалишта">
                             {query.data.stops.map((stop, index) => (
                                 <li key={`${stop.stanceId}-${index}`}>
                                     <span className="stop-name">{stop.stanceName}</span>
                                     <span className="stop-time">
-                                        Planirani prolazak · <time>{stop.stopTime}</time>
+                                        Планирани пролазак · <time>{stop.stopTime}</time>
                                     </span>
                                 </li>
                             ))}

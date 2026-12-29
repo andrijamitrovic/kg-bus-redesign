@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bus, RefreshCw } from "lucide-react";
 import { ZodError } from "zod";
@@ -11,16 +11,17 @@ import {
 import DepartureRow from "./DepartureRow";
 import { normalizeSearch } from "../utils/search";
 import { useScheduleParams } from "../hooks/useScheduleParams";
+import { getNextDeparture } from "../utils/nextDeparture";
 
 const DAYS = [
-    { value: "work_day", label: "Radni dan" },
-    { value: "saturday", label: "Subota" },
-    { value: "sunday", label: "Nedelja" },
+    { value: "work_day", label: "Радни дан" },
+    { value: "saturday", label: "Субота" },
+    { value: "sunday", label: "Недеља" },
 ] as const;
 
 const DIRECTIONS = [
-    { value: "directionA", label: "Smer A" },
-    { value: "directionB", label: "Smer B" },
+    { value: "directionA", label: "Смер А" },
+    { value: "directionB", label: "Смер Б" },
 ] as const;
 
 function RequestError({
@@ -36,13 +37,13 @@ function RequestError({
         <div className="request-error" role="alert">
             <p>
                 {error instanceof ZodError
-                    ? "Primljeni podaci nisu u očekivanom formatu."
-                    : "Nije moguće učitati podatke. Pokušajte ponovo."}
+                    ? "Примљени подаци нису у очекиваном формату."
+                    : "Није могуће учитати податке. Покушајте поново."}
             </p>
 
             <button type="button" onClick={retry} disabled={busy}>
                 <RefreshCw size={16} aria-hidden="true" />
-                Pokušaj ponovo
+                Покушај поново
             </button>
         </div>
     );
@@ -57,6 +58,28 @@ function Departures({
     day: DayType;
     direction: Direction;
 }) {
+    const [now, setNow] = useState(() => new Date());
+
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout>;
+        function tick() {
+            setNow(new Date());
+            timer = setTimeout(tick, 60_000 - Date.now() % 60_000);
+        }
+        timer = setTimeout(tick, 60_000 - Date.now() % 60_000);
+        function refresh() {
+            clearTimeout(timer);
+            tick();
+        }
+        document.addEventListener("visibilitychange", refresh);
+        window.addEventListener("focus", refresh);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener("visibilitychange", refresh);
+            window.removeEventListener("focus", refresh);
+        };
+    }, []);
+
     const query = useQuery({
         queryKey: ["departures", lineId, day],
         queryFn: ({ signal }) => getDepartures(lineId, day, signal),
@@ -66,13 +89,14 @@ function Departures({
         return (
             <p role="status">
                 {query.fetchStatus === "paused"
-                    ? "Čekanje na internet vezu…"
-                    : "Učitavanje polazaka…"}
+                    ? "Чекање на интернет везу…"
+                    : "Учитавање полазака…"}
             </p>
         );
     }
 
     const departures = query.data?.[direction];
+    const next = getNextDeparture(departures ?? [], day, now);
 
     return (
         <>
@@ -87,22 +111,38 @@ function Departures({
             {query.data && (
                 <p className="muted" role="status">
                     {query.isFetching
-                        ? "Osvežavanje polazaka…"
+                        ? "Освежавање полазака…"
                         : query.isError
-                            ? "Prikazani su prethodno učitani podaci."
-                            : "Planirana vremena polazaka."}
+                            ? "Приказани су претходно учитани подаци."
+                            : "Планирана времена полазака."}
                 </p>
+            )}
+
+            {departures && departures.length > 0 && (
+                <div className="next-departure-summary">
+                    <p role="status">
+                        {!next.isToday
+                            ? "Следећи полазак се истиче само за данашњи тип дана."
+                            : next.departure
+                                ? `Следећи планирани полазак: ${next.departure.departureTime}`
+                                : "Нема више планираних полазака данас."}
+                    </p>
+                    <p className="muted">
+                        Редован распоред, без празничних измена и праћења уживо.
+                    </p>
+                </div>
             )}
 
             {departures && (
                 departures.length === 0 ? (
-                    <p>Nema polazaka za izabrani dan i smer.</p>
+                    <p>Нема полазака за изабрани дан и смер.</p>
                 ) : (
-                    <ul className="departure-list" aria-label="Polasci">
+                    <ul className="departure-list" aria-label="Поласци">
                         {departures.map((departure) => (
                             <DepartureRow
                                 key={departure.departureId}
                                 departure={departure}
+                                isNext={departure.departureId === next.departure?.departureId}
                             />
                         ))}
                     </ul>
@@ -151,17 +191,17 @@ export default function SchedulePage() {
             <header>
                 <p className="brand">
                     <Bus size={22} aria-hidden="true" />
-                    KG BUS · Nezvanični prototip
+                    КГ БУС · Незванични прототип
                 </p>
-                <h1>Red vožnje</h1>
-                <p>Pronađite polaske za svoju liniju.</p>
+                <h1>Ред вожње</h1>
+                <p>Пронађите поласке за своју линију.</p>
             </header>
 
             {linesQuery.isPending && (
                 <p role="status">
                     {linesQuery.fetchStatus === "paused"
-                        ? "Čekanje na internet vezu…"
-                        : "Učitavanje linija…"}
+                        ? "Чекање на интернет везу…"
+                        : "Учитавање линија…"}
                 </p>
             )}
 
@@ -175,24 +215,24 @@ export default function SchedulePage() {
 
             {linesQuery.isError && lines.length > 0 && (
                 <p className="muted">
-                    Prikazana je prethodno učitana lista linija.
+                    Приказана је претходно учитана листа линија.
                 </p>
             )}
 
             {linesQuery.isSuccess && lines.length === 0 && (
-                <p>Trenutno nema dostupnih linija.</p>
+                <p>Тренутно нема доступних линија.</p>
             )}
 
             {lines.length > 0 && (
                 <div className="line-search">
-                    <label htmlFor="line-search">Pretraži linije</label>
+                    <label htmlFor="line-search">Претражи линије</label>
 
                     <input
                         id="line-search"
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Broj linije ili naziv mesta"
+                        placeholder="Број линије или назив места"
                         aria-describedby="line-search-results"
                     />
 
@@ -202,8 +242,8 @@ export default function SchedulePage() {
                         role="status"
                     >
                         {filteredLines.length > 0
-                            ? `Broj pronađenih linija: ${filteredLines.length}`
-                            : "Nema linija koje odgovaraju pretrazi."}
+                            ? `Број пронађених линија: ${filteredLines.length}`
+                            : "Нема линија које одговарају претрази."}
                     </p>
                 </div>
             )}
@@ -211,7 +251,7 @@ export default function SchedulePage() {
             {selectedLine && (
                 <>
                     <div className="line-picker">
-                        <label htmlFor="line">Autobuska linija</label>
+                        <label htmlFor="line">Аутобуска линија</label>
 
                         <select
                             id="line"
@@ -225,7 +265,7 @@ export default function SchedulePage() {
                             }
                         >
                             {!selectedLineMatchesSearch && (
-                                <optgroup label="Trenutno izabrana linija">
+                                <optgroup label="Тренутно изабрана линија">
                                     <option value={selectedLine.lineId}>
                                         {selectedLine.lineIndex} — {selectedLine.lineName}
                                     </option>
@@ -241,13 +281,13 @@ export default function SchedulePage() {
 
                     <section aria-labelledby="schedule-title">
                         <h2 id="schedule-title">
-                            Linija {selectedLine.lineIndex}
+                            Линија {selectedLine.lineIndex}
                         </h2>
                         <p>{selectedLine.lineName}</p>
 
                         <div className="schedule-controls">
                             <fieldset>
-                                <legend>Dan</legend>
+                                <legend>Дан</legend>
 
                                 <div className="control-buttons">
                                     {DAYS.map((item) => (
@@ -268,7 +308,7 @@ export default function SchedulePage() {
                             </fieldset>
 
                             <fieldset>
-                                <legend>Smer</legend>
+                                <legend>Смер</legend>
 
                                 <div className="control-buttons">
                                     {DIRECTIONS.map((item) => (
@@ -300,9 +340,9 @@ export default function SchedulePage() {
             )}
 
             <footer>
-                Izvor podataka:{" "}
+                Извор података:{" "}
                 <a href="https://www.kgbus.rs/red-voznje-3/">
-                    KG BUS red vožnje
+                    КГ БУС ред вожње
                 </a>
             </footer>
         </main>

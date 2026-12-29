@@ -5,8 +5,10 @@ import TripStops from "./TripStops";
 
 export default function DepartureRow({
     departure,
+    isNext = false,
 }: {
     departure: Departure;
+    isNext?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -34,7 +36,7 @@ export default function DepartureRow({
     }
 
     return (
-        <li className="departure-row">
+        <li className={`departure-row${isNext ? " departure-row-next" : ""}`}>
             <button
                 type="button"
                 className="departure-toggle"
@@ -42,7 +44,10 @@ export default function DepartureRow({
                 onClick={() => setOpen(true)}
             >
                 <time>{departure.departureTime}</time>
-                <span>{departure.routeName}</span>
+                <span>
+                    {isNext && <span className="next-departure-badge">Следећи планирани полазак</span>}
+                    {departure.routeName}
+                </span>
                 <ChevronRight size={20} aria-hidden="true" />
             </button>
 
@@ -70,7 +75,7 @@ export default function DepartureRow({
                     <header className="trip-dialog-header">
                         <div>
                             <p className="trip-dialog-label">
-                                Polazak u {departure.departureTime}
+                                Полазак у {departure.departureTime}
                             </p>
                             <h2 id={titleId}>{departure.routeName}</h2>
                         </div>
@@ -78,7 +83,7 @@ export default function DepartureRow({
                         <button
                             type="button"
                             className="dialog-close"
-                            aria-label="Zatvori prikaz stajališta"
+                            aria-label="Затвори приказ стајалишта"
                             onClick={closeDialog}
                             autoFocus
                         >
