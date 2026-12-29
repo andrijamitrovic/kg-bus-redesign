@@ -8,6 +8,7 @@ import {
     type DayType,
     type Direction,
 } from "../api/timetableApi";
+import DepartureRow from "./DepartureRow";
 
 const DAYS = [
     { value: "work_day", label: "Radni dan" },
@@ -95,12 +96,12 @@ function Departures({
                     <p>Nema polazaka za izabrani dan i smer.</p>
                 ) : (
                     <ul className="departure-list" aria-label="Polasci">
-                        {departures.map((departure) => (
-                            <li key={departure.departureId}>
-                                <time>{departure.departureTime}</time>
-                                <span>{departure.routeName}</span>
-                            </li>
-                        ))}
+                            {departures.map((departure) => (
+                                <DepartureRow
+                                    key={departure.departureId}
+                                    departure={departure}
+                                />
+                            ))}
                     </ul>
                 )
             )}
@@ -221,6 +222,7 @@ export default function SchedulePage() {
                         </div>
 
                         <Departures
+                            key={`${selectedLine.lineId}-${day}-${direction}`}
                             lineId={selectedLine.lineId}
                             day={day}
                             direction={direction}

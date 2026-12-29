@@ -39,6 +39,10 @@ footer {
   gap: 0.5rem;
 }
 
+.brand svg {
+  flex-shrink: 0;
+}
+
 section {
   padding: clamp(1rem, 4vw, 2rem);
   border: 1px solid #dce2ec;
@@ -134,31 +138,115 @@ legend {
   gap: 0.5rem;
 }
 
+/* Main departures */
+
 .departure-list {
   padding: 0;
   margin: 1.5rem 0 0;
   list-style: none;
 }
 
-.departure-list li {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-  padding: 1rem 0;
+.departure-list>.departure-row {
   border-bottom: 1px solid #dce2ec;
 }
 
-.departure-list time {
+.departure-toggle {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 1.25rem;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.departure-toggle[aria-expanded="true"] {
+  background: #edf3ff;
+}
+
+.departure-toggle time {
   color: #1746a2;
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.departure-list span {
+.departure-toggle span {
   overflow-wrap: anywhere;
 }
+
+/* Expanded trip details */
+
+.trip-details {
+  margin: 0.5rem 0 1rem 1rem;
+  padding: 1rem;
+  border: 1px solid #dce2ec;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.trip-details h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.trip-details p {
+  overflow-wrap: anywhere;
+}
+
+/* Stop timeline */
+
+.stop-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-left: 0.35rem;
+  padding: 0 0 1.25rem 1.25rem;
+  border-left: 2px solid #c4d4ef;
+}
+
+.stop-list li::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #1746a2;
+  border-radius: 50%;
+  background: #f8fafc;
+}
+
+.stop-list li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.stop-list li:first-child::before,
+.stop-list li:last-child::before {
+  background: #1746a2;
+}
+
+.stop-list time {
+  color: #526078;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-list span {
+  overflow-wrap: anywhere;
+}
+
+/* Errors and attribution */
 
 .request-error {
   margin: 1rem 0;
@@ -179,4 +267,201 @@ footer {
 
 a {
   color: #1746a2;
+}
+
+@media (max-width: 480px) {
+  .schedule-page {
+    padding: 1.5rem 0;
+  }
+
+  .departure-toggle {
+    grid-template-columns: 3.75rem minmax(0, 1fr) 1.25rem;
+    gap: 0.5rem;
+  }
+
+  .trip-details {
+    margin-left: 0;
+    padding: 0.75rem;
+  }
+}
+
+/* Departures: prominent, clickable cards */
+
+.departure-list>.departure-row {
+  margin-bottom: 0.75rem;
+  border: 1px solid #dce2ec;
+  border-radius: 12px;
+  background: white;
+}
+
+.departure-toggle {
+  padding: 1rem;
+  grid-template-columns: 5rem minmax(0, 1fr) 1.25rem;
+}
+
+.departure-toggle time {
+  padding: 0.6rem 0.35rem;
+  border-radius: 8px;
+  background: #1746a2;
+  color: white;
+  text-align: center;
+}
+
+.departure-toggle>span {
+  font-weight: 600;
+}
+
+/* Stops: a subordinate itinerary, not departure cards */
+
+.trip-details {
+  margin: 0 1rem 1rem;
+  padding: 1.25rem;
+  border: 0;
+  border-left: 3px solid #b8c8df;
+  border-radius: 0 8px 8px 0;
+  background: #f3f5f8;
+}
+
+.trip-details h3 {
+  color: #526078;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.trip-details>p {
+  font-size: 0.875rem;
+}
+
+.stop-list {
+  margin-top: 1.5rem;
+}
+
+.stop-list li {
+  display: block;
+  padding: 0 0 1.5rem 1.25rem;
+  border-left-color: #c8d0dc;
+}
+
+.stop-list li::before {
+  width: 8px;
+  height: 8px;
+  left: -5px;
+  border-color: #7b8ba3;
+  background: #f3f5f8;
+}
+
+.stop-list li:first-child::before,
+.stop-list li:last-child::before {
+  background: #7b8ba3;
+}
+
+.stop-name {
+  display: block;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.stop-time {
+  display: block;
+  margin-top: 0.25rem;
+  color: #526078;
+  font-size: 0.75rem;
+}
+
+.stop-list .stop-time time {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .departure-toggle {
+    grid-template-columns: 4.25rem minmax(0, 1fr) 1.25rem;
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .trip-details {
+    margin: 0 0.75rem 0.75rem;
+    padding: 1rem;
+  }
+}
+
+.trip-dialog {
+  width: min(640px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 25%);
+}
+
+.trip-dialog::backdrop {
+  background: rgb(15 23 42 / 60%);
+}
+
+.trip-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid #dce2ec;
+  background: white;
+}
+
+.trip-dialog-label {
+  margin: 0 0 0.5rem;
+  color: #1746a2;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.trip-dialog-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.dialog-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.trip-dialog-content {
+  padding: 1.25rem;
+  background: #f3f5f8;
+}
+
+.trip-dialog-content h3 {
+  margin-top: 0;
+  color: #526078;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.trip-dialog-content>p {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .trip-dialog {
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 12px;
+  }
 }

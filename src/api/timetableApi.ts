@@ -54,3 +54,26 @@ export async function getDepartures(
 
     return LineScheduleSchema.parse(data);
 }
+
+const TripSchema = z.object({
+    departureId: z.number().int().positive(),
+    startPoint: z.string(),
+    endPoint: z.string(),
+    stops: z.array(
+        z.object({
+            stanceId: z.number().int().positive(),
+            stanceName: z.string(),
+            stopTime: z.string().regex(/^\d{2}:[0-5]\d$/),
+        }),
+    ),
+});
+
+export type Departure = z.infer<typeof DepartureSchema>;
+
+export async function getTrip(
+    departureId: number,
+    signal?: AbortSignal,
+) {
+    const data = await fetchJson(`/trips/${departureId}`, signal);
+    return TripSchema.parse(data);
+}
