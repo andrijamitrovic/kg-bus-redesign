@@ -9,6 +9,7 @@ import {
     type Direction,
 } from "../api/timetableApi";
 import DepartureRow from "./DepartureRow";
+import { normalizeSearch } from "../utils/search";
 
 const DAYS = [
     { value: "work_day", label: "Radni dan" },
@@ -37,6 +38,7 @@ function RequestError({
                     ? "Primljeni podaci nisu u očekivanom formatu."
                     : "Nije moguće učitati podatke. Pokušajte ponovo."}
             </p>
+
             <button type="button" onClick={retry} disabled={busy}>
                 <RefreshCw size={16} aria-hidden="true" />
                 Pokušaj ponovo
@@ -96,12 +98,12 @@ function Departures({
                     <p>Nema polazaka za izabrani dan i smer.</p>
                 ) : (
                     <ul className="departure-list" aria-label="Polasci">
-                            {departures.map((departure) => (
-                                <DepartureRow
-                                    key={departure.departureId}
-                                    departure={departure}
-                                />
-                            ))}
+                        {departures.map((departure) => (
+                            <DepartureRow
+                                key={departure.departureId}
+                                departure={departure}
+                            />
+                        ))}
                     </ul>
                 )
             )}
@@ -115,6 +117,7 @@ export default function SchedulePage() {
     );
     const [day, setDay] = useState<DayType>("work_day");
     const [direction, setDirection] = useState<Direction>("directionA");
+    const [search, setSearch] = useState("");
 
     const linesQuery = useQuery({
         queryKey: ["lines"],
@@ -122,8 +125,21 @@ export default function SchedulePage() {
     });
 
     const lines = linesQuery.data ?? [];
+    const searchTerms = normalizeSearch(search)
+        .split(" ")
+        .filter(Boolean);
+
+    const filteredLines = lines.filter((line) => {
+        const searchableText = normalizeSearch(
+            `${line.lineIndex} ${line.lineName}`,
+        );
+
+        return searchTerms.every((term) => searchableText.includes(term));
+    });
+
     const selectedLine =
-        lines.find((line) => line.lineId === selectedLineId) ?? lines[0];
+        filteredLines.find((line) => line.lineId === selectedLineId) ??
+        filteredLines[0];
 
     return (
         <main className="schedule-page">
@@ -152,7 +168,7 @@ export default function SchedulePage() {
                 />
             )}
 
-            {linesQuery.isError && selectedLine && (
+            {linesQuery.isError && lines.length > 0 && (
                 <p className="muted">
                     Prikazana je prethodno učitana lista linija.
                 </p>
@@ -162,10 +178,36 @@ export default function SchedulePage() {
                 <p>Trenutno nema dostupnih linija.</p>
             )}
 
+            {lines.length > 0 && (
+                <div className="line-search">
+                    <label htmlFor="line-search">Pretraži linije</label>
+
+                    <input
+                        id="line-search"
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Broj linije ili naziv mesta"
+                        aria-describedby="line-search-results"
+                    />
+
+                    <p
+                        id="line-search-results"
+                        className="muted"
+                        role="status"
+                    >
+                        {filteredLines.length > 0
+                            ? `Broj pronađenih linija: ${filteredLines.length}`
+                            : "Nema linija koje odgovaraju pretrazi."}
+                    </p>
+                </div>
+            )}
+
             {selectedLine && (
                 <>
                     <div className="line-picker">
                         <label htmlFor="line">Autobuska linija</label>
+
                         <select
                             id="line"
                             value={selectedLine.lineId}
@@ -173,7 +215,7 @@ export default function SchedulePage() {
                                 setSelectedLineId(Number(event.target.value))
                             }
                         >
-                            {lines.map((line) => (
+                            {filteredLines.map((line) => (
                                 <option key={line.lineId} value={line.lineId}>
                                     {line.lineIndex} — {line.lineName}
                                 </option>
@@ -190,6 +232,7 @@ export default function SchedulePage() {
                         <div className="schedule-controls">
                             <fieldset>
                                 <legend>Dan</legend>
+
                                 <div className="control-buttons">
                                     {DAYS.map((item) => (
                                         <button
@@ -206,6 +249,7 @@ export default function SchedulePage() {
 
                             <fieldset>
                                 <legend>Smer</legend>
+
                                 <div className="control-buttons">
                                     {DIRECTIONS.map((item) => (
                                         <button
