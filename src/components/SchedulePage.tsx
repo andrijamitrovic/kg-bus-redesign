@@ -10,6 +10,7 @@ import {
 } from "../api/timetableApi";
 import DepartureRow from "./DepartureRow";
 import { normalizeSearch } from "../utils/search";
+import { useScheduleParams } from "../hooks/useScheduleParams";
 
 const DAYS = [
     { value: "work_day", label: "Radni dan" },
@@ -112,11 +113,12 @@ function Departures({
 }
 
 export default function SchedulePage() {
-    const [selectedLineId, setSelectedLineId] = useState<number | null>(
-        null,
-    );
-    const [day, setDay] = useState<DayType>("work_day");
-    const [direction, setDirection] = useState<Direction>("directionA");
+    const {
+        lineId: selectedLineId,
+        day,
+        direction,
+        updateSchedule,
+    } = useScheduleParams();
     const [search, setSearch] = useState("");
 
     const linesQuery = useQuery({
@@ -138,8 +140,11 @@ export default function SchedulePage() {
     });
 
     const selectedLine =
-        filteredLines.find((line) => line.lineId === selectedLineId) ??
-        filteredLines[0];
+        lines.find((line) => line.lineId === selectedLineId) ?? lines[0];
+
+    const selectedLineMatchesSearch = filteredLines.some(
+        (line) => line.lineId === selectedLine?.lineId,
+    );
 
     return (
         <main className="schedule-page">
@@ -212,9 +217,20 @@ export default function SchedulePage() {
                             id="line"
                             value={selectedLine.lineId}
                             onChange={(event) =>
-                                setSelectedLineId(Number(event.target.value))
+                                updateSchedule({
+                                    lineId: Number(event.target.value),
+                                    day,
+                                    direction,
+                                })
                             }
                         >
+                            {!selectedLineMatchesSearch && (
+                                <optgroup label="Trenutno izabrana linija">
+                                    <option value={selectedLine.lineId}>
+                                        {selectedLine.lineIndex} — {selectedLine.lineName}
+                                    </option>
+                                </optgroup>
+                            )}
                             {filteredLines.map((line) => (
                                 <option key={line.lineId} value={line.lineId}>
                                     {line.lineIndex} — {line.lineName}
@@ -239,7 +255,11 @@ export default function SchedulePage() {
                                             key={item.value}
                                             type="button"
                                             aria-pressed={day === item.value}
-                                            onClick={() => setDay(item.value)}
+                                            onClick={() => updateSchedule({
+                                                lineId: selectedLine.lineId,
+                                                day: item.value,
+                                                direction,
+                                            })}
                                         >
                                             {item.label}
                                         </button>
@@ -256,7 +276,11 @@ export default function SchedulePage() {
                                             key={item.value}
                                             type="button"
                                             aria-pressed={direction === item.value}
-                                            onClick={() => setDirection(item.value)}
+                                            onClick={() => updateSchedule({
+                                                lineId: selectedLine.lineId,
+                                                day,
+                                                direction: item.value,
+                                            })}
                                         >
                                             {item.label}
                                         </button>
